@@ -1,47 +1,58 @@
-
+import type { CurrentUser, User } from '@/models/user';
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
 
-type User = {
-  id: string;
-  email: string;
-  password: string;
-  isAuthenticated?: boolean;
-}
+
+
 
 export const useAuthStore = defineStore('auth', () => {
 
-  const user = ref<User | null>(
-    localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')!) : null
-  );
+  const user = ref<CurrentUser | null>(null);
   const isAuthenticated = computed(() => user.value !== null);
 
-  async function login(email: string, password: string) {
-    const userId = crypto.randomUUID();
+  function loadUser() {
+    const currentUser = localStorage.getItem('currentUser')
+    if (currentUser) {
+      user.value = JSON.parse(currentUser);
+    }
+  }
 
-    user.value = {
-      id: userId,
-      email,
-      password,
+
+  async function login(email: string, password: string) {
+    const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+    const foundUser = users.find(user => user.email === email && user.password === password);
+    if (!foundUser) {
+      throw new Error('Invalid email or password');
     }
 
-    localStorage.setItem('user', JSON.stringify(user.value));
+    user.value = {
+      id: foundUser.id,
+      email: foundUser.email,
+    };
+
+    localStorage.setItem('currentUser', JSON.stringify(user.value));
   }
 
   async function register(email: string, password: string) {
-    const userId = crypto.randomUUID();
-
-    user.value = {
-      id: userId,
+    const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+    const newUser = {
+      id: crypto.randomUUID(),
       email,
       password,
-    }
+    };
+    users.push(newUser);
+    localStorage.setItem('users', JSON.stringify(users));
+
+    user.value = {
+      id: newUser.id,
+      email: newUser.email,
+    };
+    localStorage.setItem('currentUser', JSON.stringify(user.value));
   }
 
   async function logout() {
     user.value = null;
-    localStorage.removeItem('user');
+    localStorage.removeItem('currentUser');
   }
 
   return {
@@ -50,6 +61,7 @@ export const useAuthStore = defineStore('auth', () => {
     register,
     logout,
     isAuthenticated,
+    loadUser
   }
 
 })

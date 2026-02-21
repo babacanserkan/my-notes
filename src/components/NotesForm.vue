@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, useTemplateRef, watchEffect } from 'vue';
 import { storeNotes } from '@/stores/storeNotes';
 
-const { addNote } = storeNotes();
+const useStoreNotes = storeNotes();
 const textareaRef = useTemplateRef<HTMLTextAreaElement>('textarea-note');
 
 const note = ref('');
@@ -19,7 +19,7 @@ function handleSubmit() {
     if (noteLength.value === 0) return;
 
 
-    addNote(note.value);
+    useStoreNotes.addNote(note.value);
     note.value = '';
     textareaRef.value?.focus();
 }

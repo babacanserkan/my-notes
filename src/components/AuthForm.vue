@@ -16,6 +16,8 @@ const formInput = reactive({
     password: "",
 })
 
+const errorMessage = ref<string | null>('');
+
 function handleSubmit() {
     if (!formInput.email && !formInput.password) return;
 
@@ -28,6 +30,7 @@ function handleSubmit() {
         router.push('/');
     } catch (error) {
         console.error(error);
+        errorMessage.value = 'Invalid email or password';
     }
 }
 
@@ -57,12 +60,14 @@ function handleSubmit() {
         </div>
 
         <p class="text-center"> {{ btnText === 'Login' ? "Don't have an account?" : " Already have an account?"
-            }}
+        }}
             <RouterLink :to="btnText === 'Login' ? 'Register' : 'Login'" class="text-primary"> {{ btnText === 'Register'
                 ? 'Login' : 'Register' }}
             </RouterLink>
         </p>
+        <p v-if="errorMessage" class="text-red-500">{{ errorMessage }}</p>
     </form>
+
 </template>
 
 <style scoped></style>
